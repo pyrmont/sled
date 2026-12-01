@@ -130,9 +130,13 @@
       (buffer/push! b "`"))
     :em
     (do
-      (buffer/push! b "_")
+      ; Advent of Code shows <em class="star"> with a gold glow and other <em>
+      ; elements with a white glow, so the two have different markers.
+      (def classes (string/split " " (or (get-in tree [1 :class]) "")))
+      (def mark (if (has-value? classes "star") "**" "_"))
+      (buffer/push! b mark)
       (convert-els tree b)
-      (buffer/push! b "_"))
+      (buffer/push! b mark))
     :h2
     (do
       (convert-els tree b)

@@ -47,6 +47,10 @@
   (def expect "this is a very long\nparagraph that\nshould wrap at the\nspecified width\n\n")
   (is (== expect (f/markdown input 20))))
 
+(deftest markdown-star-emphasis
+  (is (== "**one star**\n\n" (f/markdown [:p [:em {:class "star"} "one star"]])))
+  (is (== "_glow_\n\n" (f/markdown [:p [:em {:class "other"} "glow"]]))))
+
 (deftest markdown-nested
   (def input [:p "hello " [:em "world"] " " [:code "test"]])
   (is (== "hello _world_ `test`\n\n" (f/markdown input))))

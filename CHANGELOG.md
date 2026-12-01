@@ -10,6 +10,8 @@ since the most recent release are under Unreleased.
 - Replace runs of spaces in puzzle text, such as the two spaces after a full
   stop, with one space. Spaces in examples and inline code are unchanged, and
   `--wrap` no longer breaks a line inside inline code.
+- Write emphasis that Advent of Code shows with a gold glow, such as 'one
+  star', in bold, so it can be told apart from other emphasis.
 
 ## 0.2.0 (2026-11-13)
 
