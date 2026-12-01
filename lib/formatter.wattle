@@ -5,6 +5,35 @@
 (def- line-break 30)
 (def- line-break-str (string/from-bytes line-break))
 
+; A space in a <code> element is converted to this byte, so that wrap-text
+; neither collapses it nor breaks a line at it. markdown restores the space.
+(def- code-space 31)
+(def- code-space-str (string/from-bytes code-space))
+
+(defn- collapse-spaces
+  """
+  Replaces each run of spaces after other text on a line with one space
+
+  Spaces at the start of a line, such as the indentation of a nested list in
+  the HTML source, are unchanged.
+  """
+  [text]
+  (def res !"")
+  (var mid-line? false)
+  (each c text
+    (cond
+      (or (= (chr "\n") c) (= line-break c))
+      (do
+        (set mid-line? false)
+        (buffer/push-byte! res c))
+      (= (chr " ") c)
+      (unless (and mid-line? (= (chr " ") (last res)))
+        (buffer/push-byte! res c))
+      (do
+        (set mid-line? true)
+        (buffer/push-byte! res c))))
+  res)
+
 (defn- wrap-text
   """
   Wraps text at `width` columns, indenting each new line by `indent` spaces
@@ -16,43 +45,46 @@
   (default indent 0)
   (def pad (string/repeat " " indent))
   (unless width
-    (break (string/replace-all line-break-str (string "\n" pad) text)))
+    (break (string/replace-all line-break-str (string "\n" pad)
+                               (collapse-spaces text))))
   (def res !"")
   (def word !"")
+  ; col is the column the line ends at; line-start? is true until a word is
+  ; added to the line. Spaces and source newlines separate words and are
+  ; written as one space between words on the same line.
   (var col indent)
-  (var i 0)
-  (while (def c (get text i))
-    (++ col)
+  (var line-start? true)
+  (defn add-word
+    []
+    (unless (empty? word)
+      (def len (length word))
+      (cond
+        line-start?
+        (do
+          (buffer/push! res word)
+          (+= col len))
+        (<= (+ col 1 len) width)
+        (do
+          (buffer/push! res " " word)
+          (+= col (inc len)))
+        (do
+          (buffer/push! res nl pad word)
+          (set col (+ indent len))))
+      (set line-start? false)
+      (buffer/clear! word)))
+  (each c text
     (cond
       (or (= (chr " ") c) (= (chr "\n") c))
-      (do
-        (when (> col width)
-          (when (= (chr " ") (last res))
-            (buffer/popn! res 1))
-          (buffer/push! res nl pad)
-          (set col (+ indent (length word))))
-        (when (= (chr " ") c)
-          (buffer/push! word c))
-        (buffer/push! res word)
-        (buffer/clear! word))
+      (add-word)
       (= line-break c)
       (do
-        ; A line break takes no column, so the word before it ends at col - 1.
-        (when (> (dec col) width)
-          (when (= (chr " ") (last res))
-            (buffer/popn! res 1))
-          (buffer/push! res nl pad))
-        (buffer/push! res word)
-        (buffer/clear! word)
-        (when (= (chr " ") (last res))
-          (buffer/popn! res 1))
+        (add-word)
         (buffer/push! res nl pad)
-        (set col indent))
-      (buffer/push! word c))
-    (++ i))
-  (when (> col width)
-    (buffer/push! res nl pad))
-  (buffer/push! res word))
+        (set col indent)
+        (set line-start? true))
+      (buffer/push! word c)))
+  (add-word)
+  res)
 
 (defn- convert
   [tree width indent]
@@ -91,8 +123,10 @@
     (buffer/push-byte! b line-break)
     :code
     (do
+      (def content !"")
+      (convert-els tree content)
       (buffer/push! b "`")
-      (convert-els tree b)
+      (buffer/push! b (string/replace-all " " code-space-str content))
       (buffer/push! b "`"))
     :em
     (do
@@ -135,4 +169,6 @@
 (defn markdown
   "Converts a Hiccup-style HTML tree to Markdown, wrapping text at `width`"
   [tree & [width indent]]
-  (string/replace-all line-break-str "\n" (convert tree width (or indent 0))))
+  (->> (convert tree width (or indent 0))
+       (string/replace-all line-break-str "\n")
+       (string/replace-all code-space-str " ")))

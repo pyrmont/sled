@@ -70,7 +70,7 @@
             "paragraph that\n"
             "should be wrapped\n"
             "when the width\n"
-            "parameter is \n"
+            "parameter is\n"
             "specified.\n\n"))
   (is (== expect (parse-explanation html 20))))
 

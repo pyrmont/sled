@@ -5,6 +5,12 @@ since the most recent release are under Unreleased.
 
 ## Unreleased
 
+- Fix `--wrap` so lines are no longer longer than the width or broken early,
+  have no trailing spaces, and keep a space where the HTML has a newline.
+- Replace runs of spaces in puzzle text, such as the two spaces after a full
+  stop, with one space. Spaces in examples and inline code are unchanged, and
+  `--wrap` no longer breaks a line inside inline code.
+
 ## 0.2.0 (2026-11-13)
 
 - Port Sled from Janet to Wattle. Sled is built from source with Zig and

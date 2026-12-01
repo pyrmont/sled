@@ -74,6 +74,35 @@
   (def input [:p "exactly sixteen!" [:br] "next"])
   (is (== "exactly sixteen!\nnext\n\n" (f/markdown input 16))))
 
+(deftest markdown-wrapping-word-fills-line
+  (is (== "aaaaaaaaaa\nbbb\n\n" (f/markdown [:p "aaaaaaaaaa bbb"] 10)))
+  (is (== "aaaa bbbbb\nccc\n\n" (f/markdown [:p "aaaa bbbbb ccc"] 10))))
+
+(deftest markdown-wrapping-no-trailing-space
+  (def input [:p "aaaaaaaa bbbbbbbbb ccccccccc ddd"])
+  (is (== "aaaaaaaa\nbbbbbbbbb\nccccccccc\nddd\n\n" (f/markdown input 10)))
+  (is (== "aaaa\nbbbbbbbbbb\n\n" (f/markdown [:p "aaaa bbbbbbbbbb"] 10))))
+
+(deftest markdown-wrapping-long-word
+  (def input [:p "a verylongwordthatexceedswidth b"])
+  (is (== "a\nverylongwordthatexceedswidth\nb\n\n" (f/markdown input 10))))
+
+(deftest markdown-wrapping-source-newline
+  (is (== "foo bar baz\n\n" (f/markdown [:p "foo\nbar baz"] 40))))
+
+(deftest markdown-collapses-spaces
+  (def input [:p "One sentence.  Another  one."])
+  (is (== "One sentence. Another one.\n\n" (f/markdown input)))
+  (is (== "One sentence. Another one.\n\n" (f/markdown input 40))))
+
+(deftest markdown-keeps-spaces-in-code
+  (def input [:p "Try " [:code "a  b c"] ".  Done."])
+  (is (== "Try `a  b c`. Done.\n\n" (f/markdown input)))
+  (is (== "Try\n`a  b c`.\nDone.\n\n" (f/markdown input 8)))
+  (def pre [:pre [:code "1  2\n   3"]])
+  (is (== "1  2\n   3\n\n" (f/markdown pre)))
+  (is (== "1  2\n   3\n\n" (f/markdown pre 4))))
+
 (deftest markdown-line-break-in-list-item-with-wrapping
   (def input [:ul [:li "first line" [:br] "second line that wraps"]])
   (def expect "- first line\n  second line\n  that wraps\n\n")
