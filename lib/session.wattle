@@ -30,7 +30,7 @@
                 (string/slice trimmed 8)
                 trimmed))
   (when (and (>= (length cookie) 32)
-             (peg/match `(* (some :h) -1) cookie))
+             (peg/match `(seq (some :h) -1) cookie))
     cookie))
 
 (defn- make-parents

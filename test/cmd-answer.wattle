@@ -6,7 +6,7 @@
 (defn- plain
   "Removes ANSI colour codes, which are added when stdout is a terminal"
   [s]
-  (string (peg/replace-all `(* "\e[" (to "m") "m") "" s)))
+  (string (peg/replace-all `(seq "\e[" (to "m") "m") "" s)))
 
 (deftest parse-response-correct
   (def result (parse-response "That's the right answer! You are one star closer"))

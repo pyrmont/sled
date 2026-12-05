@@ -19,36 +19,36 @@
 ; is a map with the key :close, a comment is nil and text is a string.
 (def- grammar
   (peg/compile
-    `{:main (* (+ :tag-open :tag-close :cmnt :decl :inst :text) ($))
-      :name '(* :a (any (+ :w (set ":-"))))
-      :tag-open (group (* "<"
-                          :s*
-                          (/ :name ~tag-name)
-                          (? (/ (some (* :s+ :tag-attr)) ~tag-attrs))
-                          :s*
-                          (? (* "/" (constant true)))
-                          ">"))
-      :tag-close (* "</" :s* (/ :name ~close-tag) :s* ">")
-      :tag-attr (* (/ :name ~tag-name)
-                   "="
-                   (+ (* "\"" '(to "\"") "\"")
-                      (* "'" '(to "'") "'")
-                      '(some (+ :w (set "/:_.")))))
-      :cmnt (* "<!--" (thru "-->") (constant nil))
-      :decl (group (* "<!"
-                      (/ :name ~(special-name "!"))
-                      :s*
-                      '(to ">")
-                      ">"
-                      (constant true)))
-      :inst (group (* "<?"
-                      (/ :name ~(special-name "?"))
-                      (? (/ (some (* :s+ :tag-attr)) ~tag-attrs))
-                      "?>"
-                      (constant true)))
+    `{:main (seq (alt :tag-open :tag-close :cmnt :decl :inst :text) ($pos))
+      :name ($ (seq :a (any (alt :w (set ":-")))))
+      :tag-open (group! (seq "<"
+                             :s*
+                             (! :name ~tag-name)
+                             (? (! (some (seq :s+ :tag-attr)) ~tag-attrs))
+                             :s*
+                             (? (seq "/" ($const true)))
+                             ">"))
+      :tag-close (seq "</" :s* (! :name ~close-tag) :s* ">")
+      :tag-attr (seq (! :name ~tag-name)
+                     "="
+                     (alt (seq "\"" ($ (to "\"")) "\"")
+                          (seq "'" ($ (to "'")) "'")
+                          ($ (some (alt :w (set "/:_."))))))
+      :cmnt (seq "<!--" (thru "-->") ($const nil))
+      :decl (group! (seq "<!"
+                         (! :name ~(special-name "!"))
+                         :s*
+                         ($ (to ">"))
+                         ">"
+                         ($const true)))
+      :inst (group! (seq "<?"
+                         (! :name ~(special-name "?"))
+                         (? (! (some (seq :s+ :tag-attr)) ~tag-attrs))
+                         "?>"
+                         ($const true)))
       ; Text is tried last, so a `<` that does not begin a tag, comment,
       ; declaration or instruction is text, as is every `>`.
-      :text '(* 1 (to (+ "<" -1)))}))
+      :text ($ (seq 1 (to (alt "<" -1))))}))
 
 (def- void-elements
   [:area :base :basefont :bgsound :br :col :command :embed :frame :hr :image

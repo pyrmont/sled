@@ -141,12 +141,12 @@
   (when (and style-start style-end)
     (def styles (string/slice html style-start style-end))
     ; Match patterns like: .calendar .calendar-color-w { color: #ccc; }
-    (def pattern `(* ".calendar .calendar-color-"
-                     '(some (+ :w (set "-")))
-                     (any :s) "{" (any :s) "color:" (any :s)
-                     '(* "#" (between 3 6 :h))
-                     (thru "}")
-                     ($)))
+    (def pattern `(seq ".calendar .calendar-color-"
+                       ($ (some (alt :w (set "-"))))
+                       (any :s) "{" (any :s) "color:" (any :s)
+                       ($ (seq "#" (rep 3 6 :h)))
+                       (thru "}")
+                       ($pos)))
     (var i 0)
     (while (< i (length styles))
       (if (def m (peg/match pattern styles i))

@@ -70,7 +70,7 @@
   """)
 
 (defn- plain [s]
-  (string (peg/replace-all `(* "\e[" (to "m") "m") "" s)))
+  (string (peg/replace-all `(seq "\e[" (to "m") "m") "" s)))
 
 (deftest parse-calendar-without-colour
   ; Stars are found by their gold colour, so they are coloured either way.
