@@ -3,7 +3,7 @@
 Each release lists what changed since the release before it. The changes made
 since the most recent release are under Unreleased.
 
-## Unreleased
+## 0.2.1 (2026-12-08)
 
 - Fix `--wrap` so lines are no longer longer than the width or broken early,
   have no trailing spaces, and keep a space where the HTML has a newline.
