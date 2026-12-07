@@ -9,5 +9,5 @@ session.txt
 # OS files
 .DS_Store
 
-# Janet build output
-_build/
+# Others
+AGENTS.md
