@@ -12,6 +12,10 @@ since the most recent release are under Unreleased.
   `--wrap` no longer breaks a line inside inline code.
 - Write emphasis that Advent of Code shows with a gold glow, such as 'one
   star', in bold, so it can be told apart from other emphasis.
+- Build release binaries for each architecture's baseline CPU rather than the
+  build machine's, so they no longer crash with an illegal instruction on CPUs
+  without AVX-512 (x86_64) or SVE (aarch64). Linux binaries are now statically
+  linked against musl.
 
 ## 0.2.0 (2026-11-13)
 
