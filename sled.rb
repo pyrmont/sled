@@ -1,24 +1,24 @@
 class Sled < Formula
   desc "Command-line utility for Advent of Code"
   homepage "https://github.com/pyrmont/sled"
-  version "0.2.0"
+  version "0.2.1"
 
   on_macos do
     on_arm do
       url "https://github.com/pyrmont/sled/releases/download/v#{version}/sled-v#{version}-macos-aarch64.tar.gz"
-      sha256 "d18666b30bab043e8d587c3abe623f974e3979a55cdbc5e15a14f3ca90aad4d2"
+      sha256 "c49f003f147d7200107a11c89884a65fa0dc0467ee0cd8cec2154f9f5d215512"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/pyrmont/sled/releases/download/v#{version}/sled-v#{version}-linux-aarch64.tar.gz"
-      sha256 "ae43a62fac50b1ae3203f16801bcfe58e610ffab10fb91fd97bc2827145aee6a"
+      sha256 "8e28445a14827eaef1a00882a20d130fd8c23a138a9d965f568c18d4e352867b"
     end
 
     on_intel do
       url "https://github.com/pyrmont/sled/releases/download/v#{version}/sled-v#{version}-linux-x86_64.tar.gz"
-      sha256 "0842ce3dce248f2e31eb0cf08e5d459c80efb647475e88566eed37e7fc29a43a"
+      sha256 "9124fa01b6a57ee85cf031d978dd5dcdd56e8a93b4ec86c90ef18af429ae7b2e"
     end
   end
 
